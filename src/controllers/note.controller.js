@@ -266,6 +266,37 @@ const deleteNote = async (req, res) => {
   }
 };
 
+// @desc    Delete multiple notes
+// @route   DELETE /api/notes/bulk
+// @access  Public
+const bulkDeleteNotes = async (req, res) => {
+  try {
+    const { ids } = req.body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "IDs array is required and cannot be empty",
+        data: null,
+      });
+    }
+
+    const result = await Note.deleteMany({ _id: { $in: ids } });
+
+    res.status(200).json({
+      success: true,
+      message: `${result.deletedCount} notes deleted successfully`,
+      data: null,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+      data: null,
+    });
+  }
+};
+
 module.exports = {
   createNote,
   bulkCreateNotes,
@@ -274,4 +305,5 @@ module.exports = {
   replaceNote,
   updateNote,
   deleteNote,
+  bulkDeleteNotes,
 };
